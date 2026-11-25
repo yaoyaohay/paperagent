@@ -70,38 +70,6 @@ PaperAgent 将论文管理、证据检索、结构化比较和报告审核组织
 
 **用户登录 → 上传论文 → 选择研究文献 → Research Ask → Evidence 追溯 → 五维 Compare → Reviewer → Reports**
 
----
-
-## 系统架构（How It Works）
-
-```mermaid
-flowchart TD
-    UI["Web 前端"] --> API["FastAPI 后端"]
-
-    API --> WS["Research Workspace"]
-    API --> ASK["Research Ask"]
-    API --> CMP["Multi-Paper Compare"]
-
-    WS --> ING["文档解析与索引"]
-    ING --> PQA["PaperQA2 Engine"]
-
-    ASK --> AR["问答证据检索"]
-    AR --> PQA
-    PQA --> EM["Evidence Mapping"]
-    EM --> ANS["回答与引用展示"]
-
-    CMP --> EP["Evidence Provider"]
-    EP --> PQA
-    EM --> GEN["Compare Generator"]
-    GEN --> FACT["Fact Bank"]
-    FACT --> REV["Report Reviewer"]
-    REV --> REP["Reports"]
-
-    API --> DB["PostgreSQL"]
-    WS --> FS["用户文件存储"]
-    REP --> DB
-```
-
 ### 核心设计
 
 - **PaperQA2 集成：** 通过 `app/engines/paperqa2/` 适配层接入 PaperQA2，复用其文献检索与证据获取能力，不直接修改上游项目源码。
