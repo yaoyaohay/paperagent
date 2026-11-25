@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PaperAgent · AI Research Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/app.css?v=1.0.4" />
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate hidden">
+    <div class="auth-card">
+      <h1 class="brand">PaperAgent</h1>
+      <p class="auth-lead">登录后进入 AI Research Workspace。</p>
+      <div class="auth-tabs">
+        <button type="button" id="auth-tab-login" class="active">登录</button>
+        <button type="button" id="auth-tab-register">注册</button>
+      </div>
+      <form id="auth-form" class="auth-form">
+        <label>邮箱
+          <input id="auth-email" type="email" required autocomplete="username" />
+        </label>
+        <label class="auth-username hidden">用户名（可选）
+          <input id="auth-username" type="text" autocomplete="nickname" />
+        </label>
+        <label>密码
+          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" />
+        </label>
+        <button type="submit" id="auth-submit">登录</button>
+        <p id="auth-status" class="muted" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <main class="wrap wrap-workspace" id="app-shell">
+    <header class="app-header">
+      <div class="app-header-left">
+        <h1 class="brand">PaperAgent</h1>
+        <p class="workflow-guide" aria-hidden="true">选论文 → 提问 → 分析 → 查看证据</p>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button type="button" data-view="workspace" class="active">Workspace</button>
+        <button type="button" data-view="reports">Reports</button>
+        <button type="button" data-view="settings">Settings</button>
+      </nav>
+      <div class="user-bar">
+        <span id="user-label" class="muted"></span>
+        <div class="user-menu">
+          <button type="button" id="btn-user-menu" class="btn-text" aria-expanded="false" aria-haspopup="true">账户</button>
+          <div id="user-menu-panel" class="user-menu-panel hidden" role="menu">
+            <button type="button" id="btn-open-settings" role="menuitem">模型 / API</button>
+            <button type="button" id="btn-logout" role="menuitem">退出登录</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Workspace: papers | analysis | results -->
+    <section id="view-workspace" class="view active">
+      <div class="ws-grid" id="ws-grid">
+        <!-- Left: paper assets -->
+        <div class="panel ws-col ws-papers" id="ws-col-papers">
+          <div class="panel-head row">
+            <div>
+              <h2>论文库</h2>
+              <p id="library-count" class="muted">0 篇</p>
+            </div>
+            <label class="upload upload-compact">
+              <input id="file-input" type="file" accept="application/pdf,.pdf" multiple />
+              <span>+ 上传论文</span>
+            </label>
+          </div>
+          <div class="panel-body ws-papers-body">
+            <p id="upload-status" class="muted"></p>
+            <div class="filter-row" id="library-filters">
+              <label class="search-field search-full">
+                <input
+                  id="filter-name"
+                  type="search"
+                  placeholder="搜索论文标题、方法、数据集…"
+                  autocomplete="off"
+                />
+              </label>
+              <label class="sr-only" for="filter-dataset">Dataset</label>
+              <select id="filter-dataset" aria-label="Dataset"><option value="">Dataset · 全部</option></select>
+              <label class="sr-only" for="filter-task">Task</label>
+              <select id="filter-task" aria-label="Task"><option value="">Task · 全部</option></select>
+              <label class="sr-only" for="filter-method">Method</label>
+              <select id="filter-method" aria-label="Method"><option value="">Method · 全部</option></select>
+            </div>
+            <div id="quick-tags" class="quick-tags"></div>
+            <p id="search-hint" class="muted"></p>
+            <div id="paper-list" class="paper-list-col"></div>
+            <p id="library-footer" class="library-footer muted"></p>
+          </div>
+        </div>
+
+        <div
+          class="ws-splitter"
+          id="ws-split-0"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="调整论文库与分析区宽度"
+          tabindex="0"
+        ></div>
+
+        <!-- Middle: analysis -->
+        <div class="panel ws-col ws-analysis" id="ws-col-analysis">
+          <div class="panel-head">
+            <h2>分析</h2>
+            <p>选论文后，选择对比或提问。</p>
+          </div>
+          <div class="panel-body">
+            <section class="ws-block">
+              <div class="row between">
+                <h3 class="subhead">已选择论文 <span id="select-count">(0)</span></h3>
+                <button type="button" id="btn-clear-selection" class="btn-text">清空</button>
+              </div>
+              <div id="selected-summary" class="selected-chips">
+                <span class="muted">尚未勾选论文</span>
+              </div>
+            </section>
+
+            <section class="ws-block">
+              <h3 class="subhead">分析方式</h3>
+              <div class="mode-cards" role="tablist">
+                <button type="button" class="mode-card active" data-mode="compare" id="mode-compare">
+                  <span class="mode-icon" aria-hidden="true">▣</span>
+                  <strong>对比分析</strong>
+                  <span class="muted">比较方法、数据、结果与局限</span>
+                </button>
+                <button type="button" class="mode-card" data-mode="ask" id="mode-ask">
+                  <span class="mode-icon" aria-hidden="true">◇</span>
+                  <strong>自由提问</strong>
+                  <span class="muted">针对选中论文提问</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="ws-block" id="compare-scope-block">
+              <div class="row between">
+                <h3 class="subhead" id="dim-heading">分析范围</h3>
+                <button type="button" id="btn-dim-all" class="btn-text">全选</button>
+              </div>
+              <div id="dim-list" class="chips dim-grid"></div>
+            </section>
+
+            <section class="ws-block" id="research-query-block">
+              <h3 class="subhead">Ask about selected papers</h3>
+              <div class="query-row">
+                <input
+                  id="research-question"
+                  type="text"
+                  placeholder="这几篇论文有什么共同点？"
+                  autocomplete="off"
+                />
+                <button type="button" id="btn-research-query" class="btn primary">Ask</button>
+              </div>
+                <p class="muted research-examples" id="research-examples">
+                  示例：
+                  <button type="button" class="example-link" data-q="这几篇论文有什么共同点？">共同点？</button>
+                  ·
+                  <button type="button" class="example-link" data-q="这几篇共同用了哪些数据集？">共同数据集？</button>
+                  ·
+                  <button type="button" class="example-link" data-q="各篇方法的核心创新是什么？">核心创新？</button>
+                </p>
+              <p id="research-status" class="muted"></p>
+            </section>
+
+            <div class="ws-action">
+              <p id="config-status" class="muted"></p>
+              <button type="button" id="btn-primary-action" class="btn primary block">生成对比报告</button>
+              <p class="action-hint muted">预计耗时 1–3 分钟 · 基于 Evidence 生成</p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="ws-splitter"
+          id="ws-split-1"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="调整分析区与结果区宽度"
+          tabindex="0"
+        ></div>
+
+        <!-- Right: results -->
+        <aside class="panel ws-col ws-results sticky" id="result-panel">
+          <div class="panel-head">
+            <h2>分析结果</h2>
+          </div>
+          <div class="panel-body">
+            <div id="result-empty" class="result-empty">
+              <div class="result-empty-icon" aria-hidden="true">📄</div>
+              <p>尚未开始分析</p>
+              <p class="muted">选择论文并开始分析后，结果会显示在这里。</p>
+            </div>
+
+            <div id="result-ask" class="result-ask hidden">
+              <div id="research-result" class="research-result"></div>
+            </div>
+
+            <div id="result-running" class="result-running hidden">
+              <h3 class="subhead">任务状态</h3>
+              <ol id="workflow-steps" class="workflow"></ol>
+              <div id="task-card" class="card empty hidden">尚未创建对比任务</div>
+            </div>
+
+            <div id="result-done" class="result-done hidden">
+              <h3 class="subhead">分析完成</h3>
+              <p id="result-done-title" class="result-done-title"></p>
+              <button type="button" id="btn-open-report" class="btn primary block">查看报告</button>
+            </div>
+
+            <div id="result-failed" class="result-failed hidden">
+              <h3 class="subhead">分析未完成</h3>
+              <p id="result-failed-msg" class="muted"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="ws-values">
+        <div><strong>Evidence 驱动</strong><span>结论来自原文</span></div>
+        <div><strong>多维对比</strong><span>5 个核心分析范围</span></div>
+        <div><strong>可追溯</strong><span>每个结论可回原文</span></div>
+        <div><strong>领域优化</strong><span>面向科研快速理解</span></div>
+      </footer>
+    </section>
+
+    <section id="view-reports" class="view">
+      <div class="panel">
+        <div class="panel-head row">
+          <div>
+            <h2>Reports</h2>
+            <p>过往分析结果。打开后进入报告详情（表格 + Evidence）。</p>
+          </div>
+          <button type="button" id="btn-refresh-history" class="btn">刷新</button>
+        </div>
+        <div class="panel-body">
+          <div id="history-list" class="history-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Report detail: Research Workspace -->
+    <section id="view-report" class="view">
+      <div class="report-workspace">
+        <div class="report-main-col">
+          <div class="panel report-panel">
+            <div class="report-page-header">
+              <button type="button" id="btn-back-reports" class="btn-text report-back">← 返回 Reports</button>
+              <div class="row between report-title-row">
+                <div>
+                  <h2 id="report-title">报告详情</h2>
+                  <p id="report-meta" class="report-meta muted"></p>
+                </div>
+                <div class="head-actions">
+                  <button type="button" id="btn-export-json" class="btn">导出 JSON</button>
+                  <button type="button" id="btn-export" class="btn">导出 Markdown</button>
+                </div>
+              </div>
+            </div>
+            <div class="panel-body" id="report-body">
+              <p class="muted">从 Workspace 生成报告，或从 Reports 打开历史任务。</p>
+            </div>
+          </div>
+        </div>
+        <aside class="report-side-col sticky">
+          <div class="panel trust-panel" id="trust-panel">
+            <div class="panel-head">
+              <h2>可信检查</h2>
+            </div>
+            <div class="panel-body" id="trust-status">
+              <p class="muted">打开报告后显示核验状态。</p>
+            </div>
+          </div>
+          <div class="panel evidence">
+            <div class="panel-head row between">
+              <div>
+                <h2>Evidence <span id="evidence-count-badge" class="count-badge"></span></h2>
+                <p id="evidence-hint" class="muted">点击对照表单元格或 [n] 验证原文。</p>
+              </div>
+            </div>
+            <div id="evidence-panel" class="panel-body">
+              <div class="evidence-empty">
+                <p class="muted">选择左侧单元格后，这里展示来源论文、章节、页码与原文摘录。</p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Settings · 模型 / API</h2>
+          <p>生成对比报告前需配置你自己的大模型接口。Key 仅保存在你的账号下。</p>
+        </div>
+        <div class="panel-body">
+          <p id="settings-source" class="muted"></p>
+          <form id="settings-form" class="settings-form">
+            <div class="settings-field">
+              <label for="set-api-key"><span class="req">*</span> API Key</label>
+              <div class="input-with-toggle">
+                <input
+                  id="set-api-key"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="请输入论文分析用的 API Key"
+                />
+                <button type="button" id="btn-toggle-key" class="icon-btn" aria-label="显示或隐藏 Key">显示</button>
+              </div>
+            </div>
+            <div class="settings-field">
+              <label for="set-base-url"><span class="req">*</span> Base URL</label>
+              <input
+                id="set-base-url"
+                type="url"
+                required
+                placeholder="例如: https://api.openai.com/v1"
+              />
+            </div>
+            <div class="settings-field">
+              <label for="set-model-id"><span class="req">*</span> Model ID</label>
+              <input
+                id="set-model-id"
+                type="text"
+                required
+                placeholder="例如: gpt-4o-mini"
+              />
+            </div>
+            <input id="set-provider" type="hidden" value="openai" />
+            <p id="settings-masked" class="muted"></p>
+            <div class="settings-actions">
+              <button type="submit" id="btn-save-settings">保存</button>
+              <button type="button" id="btn-test-settings" class="btn-secondary">测试连通</button>
+              <button type="button" id="btn-settings-back" class="btn-secondary">返回 Workspace</button>
+            </div>
+            <p id="settings-status" class="muted" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="/assets/app.js?v=1.0.5"></script>
+</body>
+</html>

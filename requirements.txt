@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+pymupdf
+chromadb
+sentence-transformers
+openai
+python-dotenv
+numpy
+pydantic
+faiss-cpu
+sqlalchemy>=2.0
+psycopg[binary]>=3.1
+PyJWT>=2.8.0
+filelock>=3.13.0

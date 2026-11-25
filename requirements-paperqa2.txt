@@ -1,0 +1,4 @@
+# PaperAgent 2.0 PaperQA2 engine extras (install into .venv-py312)
+paper-qa==2026.8.12
+paper-qa-pymupdf>=0.1.0
+filelock>=3.13.0

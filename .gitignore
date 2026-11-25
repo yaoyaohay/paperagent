@@ -1,0 +1,54 @@
+# Virtualenvs (never publish)
+.venv/
+.venv-py312/
+.venv*/
+
+# Secrets — never commit real env files
+.env
+backend/.env
+poc_paperqa2/.env
+**/.env
+# Keep templates:
+#   .env.example
+#   backend/.env.example
+#   poc_paperqa2/.env.example
+
+# Runtime / user data / DB file workspace
+data/
+pa_data/
+tmp_wheels/
+
+# Paper PDFs (third-party copyright) — ignore entire trees
+papers/
+poc_paperqa2/sandbox/fixtures/
+*.pdf
+
+# PoC runtime caches / user-like trees / eval outputs
+poc_paperqa2/sandbox/results/
+poc_paperqa2/sandbox/cache/
+poc_paperqa2/sandbox/users/
+poc_paperqa2/sandbox/ask_eval_data/
+poc_paperqa2/sandbox/ask_eval_data_full/
+poc_paperqa2/.pytest_cache/
+*.log
+junit*.xml
+_tmp_*.py
+
+# Local caches / indexes that may appear outside data/
+*.faiss
+*.index
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
