@@ -227,8 +227,6 @@ PAPERAGENT_ENGINE=paperqa2
 
 大模型 API Key、Base URL 和 Model ID 可在登录应用后，通过 **Settings** 页面配置。
 
-请勿将真实 API Key、数据库密码或其他生产密钥提交到 GitHub。
-
 ### 5. 初始化数据库
 
 确保 PostgreSQL 服务已启动，并且配置文件中的数据库连接信息正确。
@@ -290,35 +288,3 @@ PaperAgent/
 └── README.md
 ```
 
----
-
-## 致谢与开源许可（Acknowledgements & Licensing）
-
-PaperAgent 集成了由 FutureHouse 及其贡献者开发的开源科研文献研究框架 [PaperQA2](https://github.com/Future-House/paper-qa)，其项目采用 Apache License 2.0。
-
-本项目涉及的 PDF 处理依赖还包括：
-
-- `paper-qa-pymupdf`：AGPL-3.0
-- `PyMuPDF`：AGPL-3.0 / 商业授权双重许可
-
-上述依赖通过 Python 包管理工具安装，本仓库不直接包含其上游源码。
-
-**此处的许可证信息用于披露第三方依赖，不代表所有 AGPL 相关义务均已完成法律合规确认。** 具体使用、分发及网络服务场景仍需遵守相应组件的许可证要求。
-
-PaperAgent 是独立开发的应用项目，与 FutureHouse 不存在官方隶属、合作或背书关系。
-
-本仓库目前未单独提供 PaperAgent 项目的 LICENSE 文件。PaperAgent 自有代码仍适用默认版权规则，第三方组件继续适用其各自的许可证。
-
----
-
-## 自主实现与第三方能力（What We Built vs. What We Reuse）
-
-| PaperAgent 自主实现 | 复用的第三方能力 |
-|---|---|
-| Research Workspace 与论文管理界面 | PaperQA2 文献检索与证据获取引擎 |
-| Ask / Compare 业务工作流 | FastAPI 后端框架 |
-| JWT 用户认证与用户级数据管理 | PostgreSQL 数据库 |
-| Evidence Provider 适配与 `[n]` 引用映射 | OpenAI 兼容的大模型 API |
-| 五维结构化论文比较 | FAISS / BM25 等原有检索组件 |
-| Fact Bank 与 Reviewer | Sentence Transformers 等 Embedding 组件 |
-| Reports 报告管理与导出 | 相关 PDF 处理与解析依赖 |
