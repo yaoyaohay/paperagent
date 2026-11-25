@@ -8,21 +8,6 @@ PaperAgent 是一个面向科研文献阅读与分析的 Web 应用，旨在帮�
 
 **技术栈：** Python 3.12 · FastAPI · PaperQA2 · PostgreSQL · JWT · OpenAI 兼容的大模型 API · JavaScript
 
----
-
-## 产品预览（Preview）
-
-*以下区域将在完成真实产品截图采集后更新。*
-
-计划展示：
-
-- Research Workspace：科研论文工作区
-- Research Ask：带有可追溯引用的论文问答
-- Multi-Paper Compare：多论文结构化比较报告
-- Reviewer & Reports：报告审核与历史管理
-
----
-
 ## 核心功能（Features）
 
 ### 1. 科研论文工作区（Research Workspace）
