@@ -256,3 +256,9 @@ PaperAgent/
 └── README.md
 ```
 
+---
+
+## 致谢
+
+PaperAgent 以 [PaperQA2](https://github.com/Future-House/paper-qa)（`paper-qa==2026.8.12`）作为核心的文献检索与证据问答引擎。本项目是在 PaperQA2 基础上构建的独立应用，感谢 PaperQA2 项目及其开发团队提供的优秀开源工具与贡献。
+
